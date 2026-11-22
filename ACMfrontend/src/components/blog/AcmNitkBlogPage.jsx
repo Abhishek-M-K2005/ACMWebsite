@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, User, ArrowRight, X, PenLine } from 'lucide-react';
+import { Calendar, User, ArrowRight, X, PenLine, Copy, Check } from 'lucide-react';
 import Hero from '../ui/Hero';
 import CreateBlogModal from './CreateBlogModal';
 import { api } from '../../services/api';
@@ -38,8 +39,9 @@ const localBlogs = [
 
 export default function AcmNitkBlogPage() {
     const [blogs, setBlogs] = useState(localBlogs);
-    const [activePost, setActivePost] = useState(null);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [copiedPostId, setCopiedPostId] = useState(null);
 
     const currentUser = api.getCurrentUser();
     const canWrite = currentUser && (currentUser.can_write_blog || currentUser.is_core || currentUser.is_webmaster || currentUser.core_position);
@@ -61,8 +63,30 @@ export default function AcmNitkBlogPage() {
     };
 
     useEffect(() => {
-        loadLiveBlogs();
+        Promise.resolve().then(() => loadLiveBlogs());
     }, []);
+
+    const openPost = (post) => {
+        setSearchParams({ post: String(post.id) });
+    };
+
+    const closePost = () => {
+        setSearchParams({}, { replace: true });
+    };
+
+    const copyPostLink = async (post) => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('post', String(post.id));
+        try {
+            await navigator.clipboard.writeText(url.toString());
+            setCopiedPostId(String(post.id));
+            window.setTimeout(() => setCopiedPostId(null), 1800);
+        } catch {
+            window.prompt('Copy this article link:', url.toString());
+        }
+    };
+
+    const activePost = blogs.find((post) => String(post.id) === searchParams.get('post')) || null;
 
     return (
         <main className="flex-grow w-full">
@@ -135,12 +159,24 @@ export default function AcmNitkBlogPage() {
                                     {post.excerpt}
                                 </p>
 
-                                <button
-                                    onClick={() => setActivePost(post)}
-                                    className="flex items-center gap-2 text-xs font-bold tracking-widest text-brand-blue uppercase w-fit hover:text-indigo-400 transition-colors"
+                            <div className="flex flex-wrap items-center gap-5">
+                            <button
+                                    type="button"
+                                    onClick={() => openPost(post)}
+                                    className="flex min-h-11 items-center gap-2 text-xs font-bold tracking-widest text-brand-blue uppercase w-fit hover:text-indigo-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                                 >
                                     Read Article <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                 </button>
+                                <button
+                                    type="button"
+                                    onClick={() => copyPostLink(post)}
+                                    aria-label={copiedPostId === String(post.id) ? `Link copied for ${post.title}` : `Copy link to ${post.title}`}
+                                    className="inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-widest text-gray-500 uppercase transition-colors hover:text-brand-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue dark:text-gray-400"
+                                >
+                                    {copiedPostId === String(post.id) ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                                    {copiedPostId === String(post.id) ? 'Copied' : 'Copy link'}
+                                </button>
+                            </div>
                             </div>
                         </motion.article>
                     ))}
@@ -156,7 +192,7 @@ export default function AcmNitkBlogPage() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            onClick={() => setActivePost(null)}
+                            onClick={closePost}
                             className="absolute inset-0 bg-brand-navy/60 dark:bg-black/80 backdrop-blur-sm"
                         />
                         <motion.div
@@ -166,8 +202,10 @@ export default function AcmNitkBlogPage() {
                             className="relative w-full max-w-3xl bg-white dark:bg-[#111] rounded-3xl shadow-2xl p-8 md:p-12 border border-black/10 dark:border-white/10 z-10 max-h-[85vh] overflow-y-auto"
                         >
                             <button
-                                onClick={() => setActivePost(null)}
-                                className="absolute top-6 right-6 text-gray-400 hover:text-brand-navy dark:hover:text-white transition-colors"
+                                type="button"
+                                aria-label="Close article"
+                                onClick={closePost}
+                                className="absolute right-4 top-4 rounded-lg p-2 text-gray-500 hover:text-brand-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-blue dark:hover:text-white sm:right-6 sm:top-6"
                             >
                                 <X className="w-6 h-6" />
                             </button>
@@ -195,6 +233,15 @@ export default function AcmNitkBlogPage() {
                             <h2 className="text-3xl md:text-4xl font-black text-brand-navy dark:text-white mb-6">
                                 {activePost.title}
                             </h2>
+
+                            <button
+                                type="button"
+                                onClick={() => copyPostLink(activePost)}
+                                className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-full border border-brand-blue/25 bg-brand-blue/5 px-4 text-xs font-bold uppercase tracking-wide text-brand-blue transition-colors hover:bg-brand-blue/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                            >
+                                {copiedPostId === String(activePost.id) ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                                {copiedPostId === String(activePost.id) ? 'Link copied' : 'Copy article link'}
+                            </button>
 
                             <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
                                 <p className="text-lg font-medium text-brand-blue/90">

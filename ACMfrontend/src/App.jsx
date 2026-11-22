@@ -12,6 +12,7 @@ import OrbitShowcase from './components/ui/OrbitShowcase';
 import About from './components/home/About';
 import HomeFeed from './components/home/HomeFeed';
 import Loader from './components/ui/Loader';
+import BackToTop from './components/ui/BackToTop';
 
 // Lazy-loaded Page Components (prevents loading heavy packages on initial load)
 const SigDetailsPage = lazy(() => import('./components/sigs/SigDetailsPage'));
@@ -122,6 +123,8 @@ function App() {
           {/* Global Nav & UI */}
           <FloatingLogo />
           <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
+
+          <BackToTop />
 
           {/* Main Content */}
           <Suspense fallback={<PageLoader />}>
