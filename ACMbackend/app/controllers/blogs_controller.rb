@@ -58,7 +58,7 @@ class BlogsController < ApplicationController
         }
       ), status: :created
     else
-      render json: { errors: @blog.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @blog.errors.full_messages }, status: :unprocessable_content
     end
   end
 

@@ -8,7 +8,7 @@ class UsersController < ApplicationController
       token = generate_token(@user.id)
       render json: { token: token, user: @user }, status: :created
     else
-      render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @user.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -41,11 +41,11 @@ class UsersController < ApplicationController
     end
 
     if new_password.length < 6
-      return render json: { error: 'New password must be at least 6 characters long' }, status: :unprocessable_entity
+      return render json: { error: 'New password must be at least 6 characters long' }, status: :unprocessable_content
     end
 
     if new_password != password_confirmation
-      return render json: { error: 'New password and confirmation do not match' }, status: :unprocessable_entity
+      return render json: { error: 'New password and confirmation do not match' }, status: :unprocessable_content
     end
 
     @current_user.password = new_password
@@ -54,7 +54,7 @@ class UsersController < ApplicationController
     if @current_user.save
       render json: { message: 'Password updated successfully' }, status: :ok
     else
-      render json: { errors: @current_user.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @current_user.errors.full_messages }, status: :unprocessable_content
     end
   end
 

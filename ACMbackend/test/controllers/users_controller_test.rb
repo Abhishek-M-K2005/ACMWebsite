@@ -29,7 +29,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       }, as: :json
     end
 
-    assert_response :unprocessable_entity
+    assert_response :unprocessable_content
     json = JSON.parse(response.body)
     assert json["errors"].present?
   end
@@ -102,7 +102,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       password_confirmation: "mismatchedpassword"
     }, headers: { "Authorization" => "Bearer #{token}" }, as: :json
 
-    assert_response :unprocessable_entity
+    assert_response :unprocessable_content
     json = JSON.parse(response.body)
     assert_match(/match/i, json["error"])
   end
