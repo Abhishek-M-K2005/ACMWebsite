@@ -26,7 +26,7 @@ const AboutTeamPage = lazy(() => import('./components/home/AboutTeamPage'));
 
 
 // --- DATA ARRAYS ---
-const yantras = ["Sanganitra", "Karyavarta", "Vidyut", "Yantrika", "Saahitya", "Krutagnata", "ACMW"];
+const yantras = ["Sanganitra", "Kaaryavarta", "Vidyut", "Yantrika", "Saahitya", "Krutagnata", "ACMW"];
 
 // --- ERROR BOUNDARY ---
 class ErrorBoundary extends React.Component {

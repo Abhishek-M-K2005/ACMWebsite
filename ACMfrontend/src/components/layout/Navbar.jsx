@@ -5,7 +5,7 @@ import { api } from '../../services/api';
 
 const DEFAULT_YANTRAS = [
   { id: 1, name: "Sanganitra" },
-  { id: 2, name: "Karyavarta" },
+  { id: 2, name: "Kaaryavarta" },
   { id: 3, name: "Vidyut" },
   { id: 4, name: "Yantrika" },
   { id: 5, name: "Saahitya" },

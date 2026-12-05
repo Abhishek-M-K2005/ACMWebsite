@@ -16,6 +16,10 @@ fi
 # 2. Boot the Frontend
 echo "Starting React Frontend..."
 cd "$DIR/ACMfrontend" || exit 1
+if [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]; then
+    . "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+    nvm use --silent
+fi
 
 # Kill any existing frontend process to prevent port conflicts
 pkill -f "npm run preview" 2>/dev/null

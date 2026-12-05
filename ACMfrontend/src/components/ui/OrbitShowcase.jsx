@@ -29,7 +29,7 @@ const SIG_IMAGES = {
 
 const defaultYantras = [
   { name: "Sanganitra", image: "/logos/sanganitra.png" },
-  { name: "Karyavarta", image: "/logos/karyavarta.png" },
+  { name: "Kaaryavarta", image: "/logos/karyavarta.png" },
   { name: "Vidyut", image: "/logos/vidyuth.png" },
   { name: "Yantrika", image: "/logos/yantrika.png" },
   { name: "Saahitya", image: "/logos/Saahitya.jpg" },

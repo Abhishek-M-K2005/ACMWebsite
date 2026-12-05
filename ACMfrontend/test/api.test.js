@@ -2,15 +2,20 @@ import { test, describe, before } from 'node:test';
 import assert from 'node:assert';
 import { api, fetchWithTimeout } from '../src/services/api.js';
 
-// Polyfill localStorage in node environment if missing
-if (typeof globalThis.localStorage === 'undefined') {
+// Polyfill localStorage in node environment if missing or backed by Node's uninitialized WebStorage getter
+const localStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+if (!localStorageDescriptor || typeof localStorageDescriptor.get === 'function') {
   const store = new Map();
-  globalThis.localStorage = {
-    getItem: (key) => store.get(key) || null,
-    setItem: (key, val) => store.set(key, String(val)),
-    removeItem: (key) => store.delete(key),
-    clear: () => store.clear()
-  };
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: {
+      getItem: (key) => store.get(key) || null,
+      setItem: (key, val) => store.set(key, String(val)),
+      removeItem: (key) => store.delete(key),
+      clear: () => store.clear()
+    },
+    writable: true,
+    configurable: true
+  });
 }
 
 describe('Frontend API Service (Integration Tests)', () => {
