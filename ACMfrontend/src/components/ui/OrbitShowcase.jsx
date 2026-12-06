@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 const rainbowColors = [
@@ -55,56 +55,74 @@ function resolveItem(item) {
 }
 
 export default function OrbitShowcase({ title = "Our Yantras", items = defaultYantras }) {
-  const [radii, setRadii] = useState({ x: 440, y: 205 });
+  const [radii, setRadii] = useState({ x: 420, y: 205 });
+  const prefersReducedMotion = useReducedMotion();
 
   // Controls whether the items are burst out or collapsed in the center
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(Boolean(prefersReducedMotion));
 
   const containerRef = useRef(null);
 
-  // Triggers exactly once when the component enters the viewport
-  const isInView = useInView(containerRef, { once: true, margin: "-100px" });
+  // Triggers once when the component enters the viewport
+  const isInView = useInView(containerRef, { once: true, margin: "-80px" });
 
   useEffect(() => {
-    const updateRadii = () => {
-      if (window.innerWidth < 480) {
-        setRadii({ x: Math.min(125, Math.max(105, Math.floor(window.innerWidth / 2) - 45)), y: 175 });
-      } else if (window.innerWidth < 768) {
-        setRadii({ x: 155, y: 190 });
-      } else if (window.innerWidth < 1200) {
-        setRadii({ x: 370, y: 195 });
+    const element = containerRef.current;
+    if (!element) return undefined;
+
+    const computeRadii = (width) => {
+      if (width < 420) {
+        const x = Math.max(92, Math.floor(width / 2) - 46);
+        setRadii({ x, y: 148 });
+      } else if (width < 640) {
+        const x = Math.max(120, Math.floor(width / 2) - 56);
+        setRadii({ x: Math.min(x, 210), y: 165 });
+      } else if (width < 960) {
+        setRadii({ x: Math.min(Math.floor(width / 2) - 80, 340), y: 185 });
       } else {
-        setRadii({ x: 450, y: 205 });
+        setRadii({ x: Math.min(Math.floor(width / 2) - 96, 450), y: 205 });
       }
     };
 
-    updateRadii();
-    window.addEventListener('resize', updateRadii);
-    return () => window.removeEventListener('resize', updateRadii);
+    computeRadii(element.clientWidth);
+
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect?.width;
+      if (width) computeRadii(width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   // Fire the expansion animation when the user scrolls down to this section
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setIsExpanded(true);
+      return undefined;
+    }
     if (isInView) {
-      const timer = setTimeout(() => setIsExpanded(true), 300);
+      const timer = setTimeout(() => setIsExpanded(true), 250);
       return () => clearTimeout(timer);
     }
-  }, [isInView]);
+    return undefined;
+  }, [isInView, prefersReducedMotion]);
 
   const resolvedItems = (items && items.length > 0 ? items : defaultYantras).map(resolveItem);
 
   return (
-    <section ref={containerRef} className="relative w-full py-16 sm:py-24 md:py-32 bg-white dark:bg-black transition-colors duration-300 overflow-hidden flex items-center justify-center min-h-[520px] sm:min-h-[580px] md:min-h-[680px]">
-
+    <section
+      ref={containerRef}
+      className="relative w-full py-12 sm:py-20 md:py-28 px-4 bg-white dark:bg-black transition-colors duration-300 overflow-x-clip flex items-center justify-center min-h-[460px] sm:min-h-[560px] md:min-h-[660px]"
+    >
       {/* Ambient center blue glow */}
       <div className="absolute inset-0 pointer-events-none flex justify-center items-center opacity-10 dark:opacity-20 z-0">
-        <div className="w-[30rem] h-[30rem] bg-brand-blue rounded-full mix-blend-screen filter blur-[120px]"></div>
+        <div className="w-[min(30rem,85vw)] h-[min(30rem,85vw)] bg-brand-blue rounded-full mix-blend-screen filter blur-[120px]" />
       </div>
 
-      <div className="relative z-10 flex items-center justify-center w-full max-w-5xl">
-
+      <div className="relative z-10 flex items-center justify-center w-full max-w-5xl min-h-[380px] sm:min-h-[460px]">
         {/* Subtle Orbital Ellipse Guide */}
         <div
+          aria-hidden="true"
           className="absolute pointer-events-none border border-dashed border-brand-blue/20 dark:border-brand-blue/30 rounded-full transition-all duration-700 ease-out"
           style={{
             width: radii.x * 2,
@@ -115,28 +133,34 @@ export default function OrbitShowcase({ title = "Our Yantras", items = defaultYa
         />
 
         {/* Central Core */}
-        <motion.div
-          onClick={() => setIsExpanded(!isExpanded)}
-          initial={{ opacity: 0, scale: 0.5 }}
+        <motion.button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
+          aria-label={`${title} showcase toggle`}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          whileHover={{ scale: 1.05 }}
-          className="absolute z-20 flex flex-col items-center justify-center w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full border border-brand-blue/30 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-[0_0_40px_rgba(108,180,238,0.2)] cursor-pointer select-none"
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+          className="absolute z-20 flex flex-col items-center justify-center w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full border border-brand-blue/30 bg-white/60 dark:bg-black/60 backdrop-blur-xl shadow-[0_0_40px_rgba(108,180,238,0.2)] cursor-pointer select-none"
         >
-          <h3 className="text-[11px] sm:text-xs md:text-sm font-bold tracking-[0.2em] text-brand-blue uppercase text-center leading-relaxed">
+          <span className="text-[10px] sm:text-xs md:text-sm font-bold tracking-[0.18em] text-brand-blue uppercase text-center leading-relaxed">
             {title.split(' ').map((word, i) => <React.Fragment key={i}>{word}<br /></React.Fragment>)}
-          </h3>
-        </motion.div>
+          </span>
+        </motion.button>
 
         {/* Orbiting SIG Images in Circles */}
         {resolvedItems.map((item, i) => {
           const angle = (i / resolvedItems.length) * 2 * Math.PI - Math.PI / 2;
 
-          // Target coordinates based on whether the state is expanded or collapsed
           const targetX = isExpanded ? Math.cos(angle) * radii.x : 0;
           const targetY = isExpanded ? Math.sin(angle) * radii.y : 0;
 
           const themeColor = rainbowColors[i % rainbowColors.length];
+          const isAcmw = item.name.toLowerCase().replace(/[^a-z]/g, '') === 'acmw';
+
+          const tileClassName =
+            "relative flex items-center justify-center w-12 h-12 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-24 lg:h-24 rounded-full border-2 bg-white dark:bg-black/90 backdrop-blur-xl shadow-xl transition-all duration-300 group-hover:shadow-[0_0_25px_var(--glow-color)] p-1.5 sm:p-2 md:p-2.5 overflow-hidden";
 
           return (
             <motion.div
@@ -147,24 +171,26 @@ export default function OrbitShowcase({ title = "Our Yantras", items = defaultYa
                 opacity: isExpanded ? 1 : 0,
                 scale: isExpanded ? 1 : 0.2
               }}
-              whileHover={{
-                scale: 1.15,
-                zIndex: 30,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 60,
-                damping: 12,
-                delay: isExpanded ? i * 0.08 : 0,
-              }}
-              className="group absolute z-10 flex flex-col items-center justify-center cursor-pointer"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.12, zIndex: 30 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : {
+                      type: "spring",
+                      stiffness: 60,
+                      damping: 12,
+                      delay: isExpanded ? i * 0.06 : 0,
+                    }
+              }
+              className="group absolute z-10 flex flex-col items-center justify-center"
             >
-              {item.name.toLowerCase().replace(/[^a-z]/g, '') === 'acmw' ? (
+              {isAcmw ? (
                 <a
                   href="https://acmwnitk.hosting.acm.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative flex items-center justify-center w-14 h-14 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-24 lg:h-24 rounded-full border-2 bg-white dark:bg-black/90 backdrop-blur-xl shadow-xl transition-all duration-300 group-hover:shadow-[0_0_25px_var(--glow-color)] p-1.5 sm:p-2 md:p-2.5 overflow-hidden"
+                  aria-label={`${item.name} (opens in new tab)`}
+                  className={tileClassName}
                   style={{
                     borderColor: `${themeColor}aa`,
                     '--glow-color': themeColor,
@@ -183,7 +209,8 @@ export default function OrbitShowcase({ title = "Our Yantras", items = defaultYa
               ) : (
                 <Link
                   to={`/sigs/${item.name.toLowerCase()}`}
-                  className="relative flex items-center justify-center w-14 h-14 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-24 lg:h-24 rounded-full border-2 bg-white dark:bg-black/90 backdrop-blur-xl shadow-xl transition-all duration-300 group-hover:shadow-[0_0_25px_var(--glow-color)] p-1.5 sm:p-2 md:p-2.5 overflow-hidden"
+                  aria-label={`Explore ${item.name}`}
+                  className={tileClassName}
                   style={{
                     borderColor: `${themeColor}aa`,
                     '--glow-color': themeColor,
@@ -201,10 +228,10 @@ export default function OrbitShowcase({ title = "Our Yantras", items = defaultYa
                 </Link>
               )}
 
-              {/* Tooltip popping up on hover */}
+              {/* Visible on touch/narrow viewports, hover/focus-revealed on pointer desktops */}
               <span
                 style={{ color: themeColor }}
-                className="absolute -bottom-9 sm:-bottom-10 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase whitespace-nowrap bg-white/95 dark:bg-black/90 border border-black/10 dark:border-white/10 shadow-lg transform translate-y-1 group-hover:translate-y-0"
+                className="pointer-events-none mt-1.5 sm:mt-0 sm:absolute sm:-bottom-9 md:-bottom-10 opacity-100 [@media(hover:hover)]:sm:opacity-0 [@media(hover:hover)]:sm:group-hover:opacity-100 [@media(hover:hover)]:sm:group-focus-within:opacity-100 transition-all duration-300 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wider uppercase whitespace-nowrap bg-white/95 dark:bg-black/90 border border-black/10 dark:border-white/10 shadow-md"
               >
                 {item.name}
               </span>

@@ -58,7 +58,7 @@ const containerVariants = {
 };
 
 const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: { opacity: 0, y: 24 },
     visible: {
         opacity: 1,
         y: 0,
@@ -68,21 +68,21 @@ const cardVariants = {
 
 export default function BlogPage() {
     return (
-        <main className="flex-grow w-full">
+        <main id="main-content" tabIndex={-1} className="flex-grow w-full min-w-0 focus:outline-none">
             <Hero>
-                <span className="text-2xl md:text-3xl lg:text-4xl font-semibold text-brand-navy dark:text-white mb-2 transition-colors duration-300">
+                <span className="text-[clamp(1.25rem,1rem+1.4vw,2.25rem)] font-semibold text-brand-navy dark:text-white mb-2 transition-colors duration-300">
                     Read our
                 </span>
-                <span className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-brand-blue drop-shadow-[0_0_30px_rgba(108,180,238,0.3)] dark:drop-shadow-[0_0_30px_rgba(108,180,238,0.6)]">
+                <span className="text-[clamp(2.5rem,1.8rem+4vw,6rem)] font-black text-brand-blue drop-shadow-[0_0_30px_rgba(108,180,238,0.3)] dark:drop-shadow-[0_0_30px_rgba(108,180,238,0.6)]">
                     Publications
                 </span>
             </Hero>
 
-            <section className="relative w-full pb-32 px-4 sm:px-6 md:px-12 lg:px-24 bg-white text-brand-navy dark:bg-black dark:text-white transition-colors duration-300">
-                <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-[150px] pointer-events-none z-0" />
+            <section className="relative w-full pb-24 sm:pb-32 px-4 sm:px-6 md:px-12 lg:px-24 bg-white text-brand-navy dark:bg-black dark:text-white transition-colors duration-300 overflow-x-clip">
+                <div className="absolute top-0 left-0 w-[min(500px,85vw)] h-[min(500px,85vw)] bg-brand-blue/5 rounded-full blur-[150px] pointer-events-none z-0" />
 
                 <div className="max-w-7xl mx-auto relative z-10">
-                    <div className="flex items-center gap-3 mb-16">
+                    <div className="flex items-center gap-3 mb-10 sm:mb-14">
                         <div className="h-[1px] w-8 bg-brand-blue"></div>
                         <h2 className="text-xs font-bold tracking-[0.2em] text-brand-blue uppercase">
                             Curated Sources
@@ -94,19 +94,19 @@ export default function BlogPage() {
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, margin: "-50px" }}
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
                     >
                         {blogSources.map((source, idx) => {
                             const CardContent = (
                                 <motion.div
                                     variants={cardVariants}
-                                    className="group h-full flex flex-col p-8 rounded-3xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] backdrop-blur-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:border-brand-blue/50 transition-all duration-500 shadow-lg relative overflow-hidden"
+                                    className="group h-full flex flex-col p-6 sm:p-8 rounded-3xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] backdrop-blur-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:border-brand-blue/50 transition-all duration-500 shadow-lg relative overflow-hidden min-w-0"
                                 >
-                                    <div className="flex justify-between items-start mb-6">
-                                        <div className="w-12 h-12 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                                            <BookOpen className="w-5 h-5 text-brand-blue" />
+                                    <div className="flex justify-between items-start gap-3 mb-6">
+                                        <div className="w-12 h-12 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 shrink-0">
+                                            <BookOpen aria-hidden="true" className="w-5 h-5 text-brand-blue" />
                                         </div>
-                                        <span className="text-[10px] font-bold tracking-widest uppercase text-gray-500 dark:text-gray-400 bg-black/5 dark:bg-white/5 px-3 py-1 rounded-full">
+                                        <span className="text-[10px] font-bold tracking-widest uppercase text-gray-500 dark:text-gray-400 bg-black/5 dark:bg-white/5 px-3 py-1 rounded-full shrink-0">
                                             {source.tag}
                                         </span>
                                     </div>
@@ -119,21 +119,21 @@ export default function BlogPage() {
                                         {source.description}
                                     </p>
 
-                                    <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-brand-blue uppercase mt-auto">
+                                    <div className="flex min-h-11 items-center gap-2 text-xs font-bold tracking-widest text-brand-blue uppercase mt-auto">
                                         {source.isInternal ? "Read Local Blog" : "Visit Publication"}
                                         {source.isInternal ? (
-                                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                            <ArrowRight aria-hidden="true" className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                         ) : (
-                                            <ExternalLink className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                                            <ExternalLink aria-hidden="true" className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                                         )}
                                     </div>
                                 </motion.div>
                             );
 
                             return source.isInternal ? (
-                                <Link to={source.link} key={idx} className="block h-full">{CardContent}</Link>
+                                <Link to={source.link} key={idx} className="block h-full min-w-0">{CardContent}</Link>
                             ) : (
-                                <a href={source.link} target="_blank" rel="noopener noreferrer" key={idx} className="block h-full">{CardContent}</a>
+                                <a href={source.link} target="_blank" rel="noopener noreferrer" key={idx} className="block h-full min-w-0">{CardContent}</a>
                             );
                         })}
                     </motion.div>

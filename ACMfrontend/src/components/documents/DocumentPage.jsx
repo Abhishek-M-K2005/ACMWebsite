@@ -29,7 +29,6 @@ export default function DocumentPage() {
           return;
         }
       }
-      // If no id, attempt to load latest proposal from API, or fallback to dummy
       const allProposals = await api.getProjectProposals();
       if (allProposals && allProposals.length > 0) {
         setProject(allProposals[0]);
@@ -40,22 +39,22 @@ export default function DocumentPage() {
   }, [id]);
 
   return (
-    <main className="flex-grow w-full">
+    <main id="main-content" tabIndex={-1} className="flex-grow w-full min-w-0 focus:outline-none">
       <Hero>
-        <span className="text-2xl md:text-3xl lg:text-4xl font-semibold text-brand-navy dark:text-white mb-2 transition-colors duration-300">
+        <span className="text-[clamp(1.25rem,1rem+1.4vw,2.25rem)] font-semibold text-brand-navy dark:text-white mb-2 transition-colors duration-300">
           Explore our
         </span>
-        <span className="text-5xl md:text-7xl lg:text-8xl font-black text-brand-blue drop-shadow-[0_0_30px_rgba(108,180,238,0.3)] dark:drop-shadow-[0_0_30px_rgba(108,180,238,0.6)]">
+        <span className="text-[clamp(2.5rem,1.8rem+4vw,6rem)] font-black text-brand-blue drop-shadow-[0_0_30px_rgba(108,180,238,0.3)] dark:drop-shadow-[0_0_30px_rgba(108,180,238,0.6)]">
           Documents
         </span>
       </Hero>
 
-      <div className="max-w-4xl mx-auto px-4 pt-6">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6">
         <Link 
           to="/project-proposal" 
-          className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-brand-blue uppercase hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-widest text-brand-blue uppercase hover:underline"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Proposals
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Proposals
         </Link>
       </div>
       

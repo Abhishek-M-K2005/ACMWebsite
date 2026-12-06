@@ -41,28 +41,32 @@ export default function DocumentViewer({ project = {} }) {
   const markdown = project?.readme_md ? project.readme_md : buildMarkdown();
 
   return (
-    <section className="w-full py-12 px-4 md:px-12 lg:px-24 bg-white dark:bg-[#0a0a0a] transition-colors duration-300">
-      <div className="max-w-4xl mx-auto">
+    <section className="w-full py-10 sm:py-12 px-4 sm:px-6 md:px-12 lg:px-24 bg-white dark:bg-[#0a0a0a] transition-colors duration-300">
+      <div className="max-w-4xl mx-auto min-w-0">
         
         {/* GitHub-style Readme Container */}
-        <div className="rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden bg-white dark:bg-[#111] shadow-2xl transition-colors duration-300">
+        <div className="rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden bg-white dark:bg-[#111] shadow-2xl transition-colors duration-300 min-w-0">
           
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
-            <div className="flex items-center gap-3 text-brand-navy dark:text-gray-200">
-              <List className="w-5 h-5 text-brand-blue" />
-              <span className="font-semibold font-mono text-sm tracking-wide">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
+            <div className="flex items-center gap-2.5 sm:gap-3 text-brand-navy dark:text-gray-200 min-w-0">
+              <List aria-hidden="true" className="w-5 h-5 text-brand-blue shrink-0" />
+              <span className="font-semibold font-mono text-xs sm:text-sm tracking-wide truncate">
                 {title.replace(/\s+/g, '-').toLowerCase()}.md
               </span>
             </div>
-            <button className="text-gray-400 hover:text-brand-blue transition-colors">
-              <Edit3 className="w-5 h-5" />
+            <button
+              type="button"
+              aria-label="Document view indicator"
+              className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-gray-400 hover:text-brand-blue transition-colors shrink-0"
+            >
+              <Edit3 aria-hidden="true" className="w-5 h-5" />
             </button>
           </div>
 
           {/* Markdown Content rendered via Tailwind Typography */}
-          <div className="p-5 sm:p-8 md:p-12">
-            <article className="prose prose-slate dark:prose-invert max-w-none 
+          <div className="p-5 sm:p-8 md:p-12 min-w-0">
+            <article className="prose prose-sm sm:prose-base prose-slate dark:prose-invert max-w-none min-w-0 break-words
               prose-headings:text-brand-navy dark:prose-headings:text-white 
               prose-a:text-brand-blue hover:prose-a:text-indigo-400
               prose-img:rounded-2xl prose-img:shadow-lg">
