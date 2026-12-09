@@ -1,0 +1,30 @@
+// SAMPLE DATA: made-up people with placeholder portraits from randomuser.me (for local mock-ups only), replace with real, consented alumni data (or an API call).
+// Required: id, name, gradYear. Everything else is optional and hidden when missing.
+// Optional: image (https URL or a /path in the public folder, e.g. '/alumni/aarav.jpg'; a placeholder is drawn if missing),
+//           role, company, areas[], linkedin (https only), bio, highlight, acmNote, milestones[],
+//           featured (true = shown in the Featured carousel), story { title, text }
+export const ALUMNI = [
+  { id: 1, image: 'https://randomuser.me/api/portraits/men/32.jpg', name: 'Aarav Sharma', gradYear: 2024, role: 'Software Engineer', company: 'Google', areas: ['Software Engineering'], featured: true,
+    highlight: 'Shipped his first production feature within three months of joining.',
+    bio: 'Works on large-scale backend systems.', acmNote: 'ACM taught me to build in public and ask for code reviews early.',
+    milestones: ['2024: Joined Google as a new-grad engineer', '2023: Led the ACM hackathon platform team'],
+    story: { title: 'From hackathon volunteer to production engineer', text: 'Aarav started by running registrations for ACM events and ended up leading the team that built the hackathon platform. That project became the centrepiece of his interviews.' } },
+  { id: 2, image: 'https://randomuser.me/api/portraits/women/44.jpg', name: 'Diya Menon', gradYear: 2024, role: 'Data Analyst', company: 'Deloitte', areas: ['Data', 'Finance'] },
+  { id: 3, image: 'https://randomuser.me/api/portraits/men/45.jpg', name: 'Rohan Iyer', gradYear: 2024, role: 'Backend Developer', company: 'Razorpay', areas: ['Software Engineering', 'Finance'] },
+  { id: 4, image: 'https://randomuser.me/api/portraits/women/65.jpg', name: 'Sneha Reddy', gradYear: 2023, role: 'Product Engineer', company: 'Microsoft', areas: ['Product', 'Software Engineering'], featured: true,
+    highlight: 'Moved from engineering into product after two years of building developer tools.',
+    acmNote: 'Organising events showed me that great products start with listening.' },
+  { id: 5, image: 'https://randomuser.me/api/portraits/men/76.jpg', name: 'Karthik Nair', gradYear: 2023, role: 'ML Engineer', company: 'Amazon', areas: ['AI/ML'] },
+  { id: 6, image: 'https://randomuser.me/api/portraits/women/68.jpg', name: 'Ananya Rao', gradYear: 2023, role: 'Frontend Developer', company: 'Swiggy', areas: ['Software Engineering'] },
+  { id: 7, image: 'https://randomuser.me/api/portraits/men/22.jpg', name: 'Vikram Patel', gradYear: 2022, role: 'Site Reliability Engineer', company: 'Flipkart', areas: ['Cloud & SRE'] },
+  { id: 8, image: 'https://randomuser.me/api/portraits/women/26.jpg', name: 'Meera Krishnan', gradYear: 2022, role: 'Research Associate', company: 'IISc Bangalore', areas: ['Research', 'AI/ML'], featured: true,
+    highlight: 'Co-authored a paper on efficient language models during her first research year.',
+    story: { title: 'Why I chose research', text: 'Meera discovered her love of open problems while mentoring juniors in ACM study circles. She now works on making language models smaller and faster.' } },
+  { id: 9, image: 'https://randomuser.me/api/portraits/men/54.jpg', name: 'Arjun Bhat', gradYear: 2022, role: 'Full Stack Developer', company: 'Zoho', areas: ['Software Engineering'] },
+  { id: 10, image: 'https://randomuser.me/api/portraits/women/33.jpg', name: 'Priya Hegde', gradYear: 2021, role: 'Senior Software Engineer', company: 'Adobe', areas: ['Software Engineering'] },
+  { id: 11, image: 'https://randomuser.me/api/portraits/men/62.jpg', name: 'Nikhil Gowda', gradYear: 2021, role: 'Cloud Engineer', company: 'Oracle', areas: ['Cloud & SRE'] },
+  { id: 12, image: 'https://randomuser.me/api/portraits/women/12.jpg', name: 'Lakshmi Pillai', gradYear: 2020, role: 'Engineering Manager', company: 'Atlassian', areas: ['Engineering Leadership', 'Software Engineering'], featured: true,
+    highlight: 'Now manages a team of twelve engineers.',
+    story: { title: 'Leading teams, one code review at a time', text: 'Lakshmi says her first leadership lesson came from chairing ACM meetings: listen first, decide second. She now advises current students on moving into management.' } },
+  { id: 13, image: 'https://randomuser.me/api/portraits/men/81.jpg', name: 'Siddharth Kamath', gradYear: 2020, role: 'Security Engineer', company: 'Cisco', areas: ['Security'] },
+];

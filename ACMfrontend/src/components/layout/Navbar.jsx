@@ -5,7 +5,7 @@ import { api } from '../../services/api';
 
 const DEFAULT_YANTRAS = [
   { id: 1, name: "Sanganitra" },
-  { id: 2, name: "Karyavarta" },
+  { id: 2, name: "Kaaryavarta" },
   { id: 3, name: "Vidyut" },
   { id: 4, name: "Yantrika" },
   { id: 5, name: "Saahitya" },
@@ -19,7 +19,8 @@ const navLinks = [
   { name: "Project Proposal", path: "/project-proposals" },
   { name: "Project Expo", path: "/projects" },
   { name: "Events", path: "/events" },
-  { name: "Blog", path: "/blog" }
+  { name: "Blog", path: "/blog" },
+  { name: "Alumni", path: "/alumni" }
 ];
 
 export default function Navbar({ darkMode, setDarkMode }) {
@@ -27,6 +28,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [sigs, setSigs] = useState(DEFAULT_YANTRAS);
   const dropdownRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
 
   // Fetch SIGs from backend model dynamically
   useEffect(() => {
@@ -41,27 +43,42 @@ export default function Navbar({ darkMode, setDarkMode }) {
     return () => { isMounted = false; };
   }, []);
 
-  // Close dropdown on click outside
+  // Close dropdown / mobile menu on click outside or Escape
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
+      if (mobileDrawerRef.current && !mobileDrawerRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setDropdownOpen(false);
+        setIsOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
-  // Track the current route to highlight the active tab
   const location = useLocation();
 
   return (
-    <>
+    <header className="contents">
       {/* ========================================================= */}
       {/* 1. DESKTOP NAVBAR (lg+): Centered Frosted Glass Capsule   */}
       {/* ========================================================= */}
-      <nav className="hidden lg:block fixed top-5 left-1/2 -translate-x-1/2 z-40 text-brand-navy dark:text-white transition-colors duration-300 max-w-5xl">
-        <div className="flex items-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-full 
+      <nav
+        aria-label="Primary"
+        className="hidden lg:block fixed top-[max(1.25rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-40 text-brand-navy dark:text-white transition-colors duration-300 max-w-[calc(100vw-11rem)] xl:max-w-5xl"
+      >
+        <div className="flex items-center px-4 xl:px-5 py-1.5 rounded-full 
           bg-white/25 dark:bg-white/[0.08] 
           bg-gradient-to-b from-white/40 to-white/10 dark:from-white/[0.12] dark:to-transparent 
           backdrop-blur-2xl backdrop-saturate-200 
@@ -71,34 +88,41 @@ export default function Navbar({ darkMode, setDarkMode }) {
           transition-all duration-300">
 
           {/* Desktop Links */}
-          <ul className="flex items-center gap-2.5 xl:gap-3.5 text-xs xl:text-[13px] font-semibold pl-1.5">
-            <li 
-              ref={dropdownRef} 
-              className="relative" 
-              onMouseEnter={() => setDropdownOpen(true)} 
-              onMouseLeave={() => setDropdownOpen(false)}
+          <ul className="flex items-center gap-2 xl:gap-3.5 text-xs xl:text-[13px] font-semibold pl-1">
+            <li
+              ref={dropdownRef}
+              className="relative"
+              onMouseEnter={() => {
+                if (window.matchMedia('(hover: hover)').matches) setDropdownOpen(true);
+              }}
+              onMouseLeave={() => {
+                if (window.matchMedia('(hover: hover)').matches) setDropdownOpen(false);
+              }}
             >
-              <button 
+              <button
                 type="button"
-                onClick={() => setDropdownOpen((prev) => !prev)} 
-                className={`flex items-center gap-1 transition-colors ${
+                onClick={() => setDropdownOpen((prev) => !prev)}
+                className={`no-min-inline flex items-center gap-1 min-h-9 px-2 rounded-full transition-colors ${
                   location.pathname.startsWith('/sigs') ? 'text-brand-blue' : 'hover:text-brand-blue'
                 }`}
                 aria-haspopup="true"
                 aria-expanded={dropdownOpen}
+                aria-controls="desktop-yantras-menu"
               >
-                Yantras <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+                Yantras <ChevronDown aria-hidden="true" className={`w-3.5 h-3.5 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
               </button>
               {dropdownOpen && (
-                <div className="absolute top-full pt-3 left-0 w-52 z-50">
-                  <ul className="py-2 rounded-2xl 
-                    bg-white/40 dark:bg-black/40 
-                    bg-gradient-to-b from-white/40 to-white/15 dark:from-white/[0.08] dark:to-transparent 
+                <div className="absolute top-full pt-3 left-0 w-52 max-w-[calc(100dvw-2rem)] z-50">
+                  <ul
+                    id="desktop-yantras-menu"
+                    className="py-2 rounded-2xl 
+                    bg-white/80 dark:bg-neutral-900/90 
+                    bg-gradient-to-b from-white/70 to-white/40 dark:from-white/[0.1] dark:to-transparent 
                     backdrop-blur-2xl backdrop-saturate-200 
-                    border border-white/40 dark:border-white/15 
+                    border border-white/50 dark:border-white/15 
                     shadow-[0_8px_32px_0_rgba(0,0,0,0.15),inset_0_1px_1px_0_rgba(255,255,255,0.4)] 
                     dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.7),inset_0_1px_1px_0_rgba(255,255,255,0.15)]
-                    overflow-hidden">
+                    max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain">
                     {sigs.map((sig) => {
                       const isAcmw = (sig.name || '').toLowerCase().replace(/[^a-z]/g, '') === 'acmw' || String(sig.id) === '40';
                       if (isAcmw) {
@@ -109,7 +133,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setDropdownOpen(false)}
-                              className="block px-4 py-2.5 cursor-pointer transition-colors hover:bg-brand-blue/10 dark:hover:bg-white/10 hover:text-brand-blue"
+                              className="flex items-center px-4 py-2.5 min-h-10 cursor-pointer transition-colors hover:bg-brand-blue/10 dark:hover:bg-white/10 hover:text-brand-blue"
                             >
                               {sig.name}
                             </a>
@@ -123,10 +147,11 @@ export default function Navbar({ darkMode, setDarkMode }) {
                         <li key={sig.id || sig.name}>
                           <Link
                             to={sigPath}
+                            aria-current={isActive ? 'page' : undefined}
                             onClick={() => setDropdownOpen(false)}
-                            className={`block px-4 py-2.5 cursor-pointer transition-colors ${
-                              isActive 
-                                ? 'bg-brand-blue/15 text-brand-blue font-bold' 
+                            className={`flex items-center px-4 py-2.5 min-h-10 cursor-pointer transition-colors ${
+                              isActive
+                                ? 'bg-brand-blue/15 text-brand-blue font-bold'
                                 : 'hover:bg-brand-blue/10 dark:hover:bg-white/10 hover:text-brand-blue'
                             }`}
                           >
@@ -140,26 +165,31 @@ export default function Navbar({ darkMode, setDarkMode }) {
               )}
             </li>
 
-            {navLinks.map((link) => (
-              <li key={link.name}>
-                <Link
-                  to={link.path}
-                  className={`cursor-pointer transition-colors whitespace-nowrap ${
-                    location.pathname === link.path ? "text-brand-blue font-bold" : "hover:text-brand-blue"
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.path;
+              return (
+                <li key={link.name}>
+                  <Link
+                    to={link.path}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`no-min-inline inline-flex items-center min-h-9 px-1.5 rounded-full cursor-pointer transition-colors whitespace-nowrap ${
+                      isActive ? "text-brand-blue font-bold" : "hover:text-brand-blue"
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              );
+            })}
 
-            <li className="ml-1 sm:ml-1.5 border-l border-brand-navy/20 dark:border-white/40 pl-2.5 shrink-0">
-              <button 
-                onClick={() => setDarkMode(!darkMode)} 
-                aria-label="Toggle theme"
-                className="hover:scale-110 hover:text-brand-blue transition-all flex items-center"
+            <li className="ml-1 border-l border-brand-navy/20 dark:border-white/40 pl-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDarkMode(!darkMode)}
+                aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+                className="no-min-inline p-1.5 min-h-9 min-w-9 rounded-full hover:scale-110 hover:text-brand-blue transition-all flex items-center justify-center"
               >
-                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {darkMode ? <Sun aria-hidden="true" className="w-4 h-4" /> : <Moon aria-hidden="true" className="w-4 h-4" />}
               </button>
             </li>
           </ul>
@@ -169,95 +199,114 @@ export default function Navbar({ darkMode, setDarkMode }) {
       {/* ========================================================= */}
       {/* 2. MOBILE & TABLET NAVBAR (< lg): Sleek Floating Capsule */}
       {/* ========================================================= */}
-      <div className="lg:hidden fixed top-4 sm:top-5 right-4 sm:right-6 z-50">
-        <div className="flex items-center gap-1.5 p-1.5 rounded-full 
-          bg-white/25 dark:bg-white/[0.08] 
-          bg-gradient-to-b from-white/40 to-white/10 dark:from-white/[0.12] dark:to-transparent 
+      <nav
+        ref={mobileDrawerRef}
+        aria-label="Mobile"
+        className="lg:hidden fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-50"
+      >
+        <div className="flex items-center gap-1 p-1 rounded-full 
+          bg-white/30 dark:bg-white/[0.08] 
+          bg-gradient-to-b from-white/50 to-white/15 dark:from-white/[0.12] dark:to-transparent 
           backdrop-blur-2xl backdrop-saturate-200 
           border border-white/50 dark:border-white/15 
           shadow-[0_8px_32px_0_rgba(0,0,0,0.1),inset_0_1px_1px_0_rgba(255,255,255,0.45)] 
           dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.5),inset_0_1px_1px_0_rgba(255,255,255,0.18)]
           transition-all duration-300">
-          <button 
-            onClick={() => setDarkMode(!darkMode)} 
-            aria-label="Toggle theme"
-            className="p-1.5 hover:text-brand-blue transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/10"
+          <button
+            type="button"
+            onClick={() => setDarkMode(!darkMode)}
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            className="min-h-11 min-w-11 flex items-center justify-center hover:text-brand-blue transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/10"
           >
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {darkMode ? <Sun aria-hidden="true" className="w-4 h-4" /> : <Moon aria-hidden="true" className="w-4 h-4" />}
           </button>
-          <button 
-            onClick={() => setIsOpen(!isOpen)} 
-            aria-label="Toggle navigation menu"
-            className="p-1.5 hover:text-brand-blue transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/10"
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav-drawer"
+            className="min-h-11 min-w-11 flex items-center justify-center hover:text-brand-blue transition-colors rounded-full hover:bg-black/5 dark:hover:bg-white/10"
           >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isOpen ? <X aria-hidden="true" className="w-5 h-5" /> : <Menu aria-hidden="true" className="w-5 h-5" />}
           </button>
         </div>
 
         {/* Mobile Dropdown Drawer */}
         {isOpen && (
-          <div className="absolute right-0 top-full mt-3 w-80 max-w-[calc(100vw-2rem)] rounded-3xl 
-            bg-white/35 dark:bg-neutral-900/85 
-            bg-gradient-to-b from-white/50 to-white/20 dark:from-white/[0.12] dark:to-transparent 
+          <div
+            id="mobile-nav-drawer"
+            className="absolute right-0 top-full mt-3 w-[min(21rem,calc(100dvw-2rem))] rounded-3xl 
+            bg-white/90 dark:bg-neutral-900/95 
             backdrop-blur-3xl backdrop-saturate-200 
-            border border-white/50 dark:border-white/15 
+            border border-black/10 dark:border-white/15 
             shadow-[0_16px_40px_0_rgba(0,0,0,0.2),inset_0_1px_1px_0_rgba(255,255,255,0.4)] 
             dark:shadow-[0_16px_40px_0_rgba(0,0,0,0.8),inset_0_1px_1px_0_rgba(255,255,255,0.15)] 
-            max-h-[82vh] overflow-y-auto flex flex-col p-5 gap-4 z-50">
+            max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain flex flex-col p-5 gap-4 z-50 text-brand-navy dark:text-white">
 
-            <div className="font-bold mb-2 border-b border-brand-navy/10 dark:border-white/20 pb-2">Yantras</div>
-            <div className="grid grid-cols-2 gap-3 text-sm pl-2">
+            <div className="font-bold border-b border-brand-navy/10 dark:border-white/20 pb-2 text-xs uppercase tracking-widest text-brand-blue">Yantras</div>
+            <ul className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-1.5 text-sm">
               {sigs.map((sig) => {
                 const isAcmw = (sig.name || '').toLowerCase().replace(/[^a-z]/g, '') === 'acmw' || String(sig.id) === '40';
                 if (isAcmw) {
                   return (
-                    <a
-                      key={sig.id || sig.name}
-                      href="https://acmwnitk.hosting.acm.org"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setIsOpen(false)}
-                      className="cursor-pointer font-medium transition-colors hover:text-brand-blue"
-                    >
-                      {sig.name}
-                    </a>
+                    <li key={sig.id || sig.name}>
+                      <a
+                        href="https://acmwnitk.hosting.acm.org"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setIsOpen(false)}
+                        className="flex items-center min-h-11 px-3 rounded-xl cursor-pointer font-medium transition-colors hover:bg-brand-blue/10 hover:text-brand-blue"
+                      >
+                        {sig.name}
+                      </a>
+                    </li>
                   );
                 }
 
                 const sigPath = `/sigs/${sig.id || sig.name.toLowerCase()}`;
                 const isActive = location.pathname === sigPath;
                 return (
-                  <Link
-                    key={sig.id || sig.name}
-                    to={sigPath}
-                    onClick={() => setIsOpen(false)}
-                    className={`cursor-pointer font-medium transition-colors ${
-                      isActive ? 'text-brand-blue font-bold' : 'hover:text-brand-blue'
-                    }`}
-                  >
-                    {sig.name}
-                  </Link>
+                  <li key={sig.id || sig.name}>
+                    <Link
+                      to={sigPath}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setIsOpen(false)}
+                      className={`flex items-center min-h-11 px-3 rounded-xl cursor-pointer font-medium transition-colors ${
+                        isActive ? 'bg-brand-blue/15 text-brand-blue font-bold' : 'hover:bg-brand-blue/10 hover:text-brand-blue'
+                      }`}
+                    >
+                      {sig.name}
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
 
-            <div className="font-bold mb-2 border-b border-brand-navy/10 dark:border-white/20 pb-2 mt-2">Links</div>
-            <div className="grid gap-3 text-sm pl-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`font-medium ${location.pathname === link.path ? "text-brand-blue font-bold" : "hover:text-brand-blue"}`}
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </div>
+            <div className="font-bold border-b border-brand-navy/10 dark:border-white/20 pb-2 mt-1 text-xs uppercase tracking-widest text-brand-blue">Pages</div>
+            <ul className="grid gap-1.5 text-sm">
+              {navLinks.map((link) => {
+                const isActive = location.pathname === link.path;
+                return (
+                  <li key={link.name}>
+                    <Link
+                      to={link.path}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setIsOpen(false)}
+                      className={`flex items-center min-h-11 px-3 rounded-xl font-medium transition-colors ${
+                        isActive ? "bg-brand-blue/15 text-brand-blue font-bold" : "hover:bg-brand-blue/10 hover:text-brand-blue"
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
 
           </div>
         )}
-      </div>
-    </>
+      </nav>
+    </header>
   );
 }
